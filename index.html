@@ -1,0 +1,943 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>职场性格测试 - Insights Discovery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #d1e0ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 10% 20%, rgba(255,255,255,0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255,255,255,0.3) 0%, transparent 20%);
+            z-index: -1;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 3px 10px rgba(0, 0, 0, 0.05);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #3498db, #2c3e50);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .intro {
+            text-align: center;
+            color: #5a6a7f;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-container.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .question {
+            font-size: 1.2em;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 500;
+            padding: 15px;
+            background: rgba(255,255,255,0.6);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 15px 20px;
+            border: 1px solid rgba(255,255,255,0.8);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1em;
+            background: rgba(255,255,255,0.5);
+            color: #2c3e50;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option:hover {
+            background: rgba(255,255,255,0.8);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2ecc71, #f39c12, #e74c3c);
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .option.selected {
+            background: rgba(52, 152, 219, 0.15);
+            border-color: rgba(52, 152, 219, 0.5);
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .option.selected::before {
+            opacity: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(236, 240, 241, 0.5);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(236, 240, 241, 0.7);
+            color: #2c3e50;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(236, 240, 241, 0.9);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .result-container {
+            display: none;
+            text-align: center;
+        }
+
+        .color-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.6);
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .description {
+            margin-top: 30px;
+            text-align: left;
+            line-height: 1.8;
+            color: #2c3e50;
+            background: rgba(255,255,255,0.6);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.8);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .description h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .description h3::before {
+            content: '';
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+        }
+
+        .restart-btn:hover {
+            box-shadow: 0 8px 25px rgba(46, 204, 113, 0.4);
+        }
+
+        /* 确保图表容器是正方形，使饼图为正圆形 */
+        #chartContainer {
+            max-width: 400px;
+            margin: 0 auto 30px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.9);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            width: 100%;
+        }
+        
+        #chartContainer::after {
+            content: '';
+            display: block;
+            padding-bottom: 100%;
+        }
+        
+        #resultChart {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="introSection">
+            <h1>职场性格测试</h1>
+            <div class="intro">
+                <p>通过40道精心设计的题目，</p>
+                <p>帮助您了解自己的职场性格色彩，发现个人优势与潜力。</p>
+                <p>测试大约需要10-15分钟，请根据您的第一感觉作答。</p>
+            </div>
+            <div class="btn-container">
+                <button class="btn btn-primary" onclick="startTest()">开始测试</button>
+            </div>
+        </div>
+
+        <div id="testSection" style="display: none;">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar"></div>
+            </div>
+            <div id="questionsContainer"></div>
+            <div class="btn-container">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">上一题</button>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">下一题</button>
+            </div>
+        </div>
+
+        <div id="resultSection" class="result-container">
+            <h1>您的职场性格色彩</h1>
+            <div id="chartContainer">
+                <canvas id="resultChart"></canvas>
+            </div>
+            <div class="color-legend" id="colorLegend"></div>
+            <div class="description" id="resultDescription"></div>
+            <button class="btn btn-primary restart-btn" onclick="restartTest()">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "在团队会议中，我通常：",
+                options: [
+                    { text: "积极发言，分享想法", color: "red" },
+                    { text: "鼓励他人参与讨论", color: "yellow" },
+                    { text: "认真倾听并记录", color: "green" },
+                    { text: "分析讨论内容的逻辑性", color: "blue" }
+                ]
+            },
+            {
+                question: "面对工作中的挑战，我倾向于：",
+                options: [
+                    { text: "立即采取行动解决", color: "red" },
+                    { text: "寻求团队的意见", color: "yellow" },
+                    { text: "仔细考虑所有可能的影响", color: "green" },
+                    { text: "制定详细的解决方案", color: "blue" }
+                ]
+            },
+            {
+                question: "我最喜欢的工作环境是：",
+                options: [
+                    { text: "快节奏、充满挑战的", color: "red" },
+                    { text: "开放、充满活力的", color: "yellow" },
+                    { text: "和谐、稳定的", color: "green" },
+                    { text: "安静、有条理的", color: "blue" }
+                ]
+            },
+            {
+                question: "做决定时，我通常：",
+                options: [
+                    { text: "凭直觉快速决定", color: "red" },
+                    { text: "征求他人意见后决定", color: "yellow" },
+                    { text: "考虑对每个人的影响", color: "green" },
+                    { text: "收集所有相关信息后决定", color: "blue" }
+                ]
+            },
+            {
+                question: "我的沟通风格是：",
+                options: [
+                    { text: "直接、简洁", color: "red" },
+                    { text: "生动、有感染力", color: "yellow" },
+                    { text: "温和、体贴", color: "green" },
+                    { text: "精确、详细", color: "blue" }
+                ]
+            },
+            {
+                question: "在压力下，我可能会：",
+                options: [
+                    { text: "变得急躁", color: "red" },
+                    { text: "过度承诺", color: "yellow" },
+                    { text: "回避冲突", color: "green" },
+                    { text: "过度分析", color: "blue" }
+                ]
+            },
+            {
+                question: "我最擅长的任务是：",
+                options: [
+                    { text: "解决紧急问题", color: "red" },
+                    { text: "激励团队", color: "yellow" },
+                    { text: "支持同事", color: "green" },
+                    { text: "复杂分析", color: "blue" }
+                ]
+            },
+            {
+                question: "我的时间管理方式是：",
+                options: [
+                    { text: "同时处理多个任务", color: "red" },
+                    { text: "根据心情工作", color: "yellow" },
+                    { text: "按部就班完成", color: "green" },
+                    { text: "严格按照计划执行", color: "blue" }
+                ]
+            },
+            {
+                question: "在团队中，我通常扮演的角色是：",
+                options: [
+                    { text: "领导者", color: "red" },
+                    { text: "创意提供者", color: "yellow" },
+                    { text: "协调者", color: "green" },
+                    { text: "质量把控者", color: "blue" }
+                ]
+            },
+            {
+                question: "我最看重的工作价值是：",
+                options: [
+                    { text: "成就和结果", color: "red" },
+                    { text: "创意和自由", color: "yellow" },
+                    { text: "和谐和关系", color: "green" },
+                    { text: "精确和质量", color: "blue" }
+                ]
+            },
+            {
+                question: "处理冲突时，我倾向于：",
+                options: [
+                    { text: "直接面对并解决", color: "red" },
+                    { text: "用幽默化解", color: "yellow" },
+                    { text: "寻求妥协", color: "green" },
+                    { text: "理性分析原因", color: "blue" }
+                ]
+            },
+            {
+                question: "我的学习方式是：",
+                options: [
+                    { text: "通过实践学习", color: "red" },
+                    { text: "通过讨论学习", color: "yellow" },
+                    { text: "通过反思学习", color: "green" },
+                    { text: "通过研究学习", color: "blue" }
+                ]
+            },
+            {
+                question: "在工作中，我最在意：",
+                options: [
+                    { text: "效率和速度", color: "red" },
+                    { text: "乐趣和变化", color: "yellow" },
+                    { text: "团队合作", color: "green" },
+                    { text: "准确性和细节", color: "blue" }
+                ]
+            },
+            {
+                question: "我的创新方式是：",
+                options: [
+                    { text: "立即尝试新想法", color: "red" },
+                    { text: "头脑风暴", color: "yellow" },
+                    { text: "改进现有方法", color: "green" },
+                    { text: "系统性创新", color: "blue" }
+                ]
+            },
+            {
+                question: "面对变化，我通常：",
+                options: [
+                    { text: "拥抱变化", color: "red" },
+                    { text: "乐观看待", color: "yellow" },
+                    { text: "谨慎适应", color: "green" },
+                    { text: "评估风险", color: "blue" }
+                ]
+            },
+            {
+                question: "我的目标设定方式是：",
+                options: [
+                    { text: "设定挑战性目标", color: "red" },
+                    { text: "设定愿景性目标", color: "yellow" },
+                    { text: "设定现实性目标", color: "green" },
+                    { text: "设定精确性目标", color: "blue" }
+                ]
+            },
+            {
+                question: "在 presentations 中，我倾向于：",
+                options: [
+                    { text: "重点突出结果", color: "red" },
+                    { text: "讲故事", color: "yellow" },
+                    { text: "关注听众需求", color: "green" },
+                    { text: "提供详细数据", color: "blue" }
+                ]
+            },
+            {
+                question: "我的决策速度是：",
+                options: [
+                    { text: "快速决策", color: "red" },
+                    { text: "较快速决策", color: "yellow" },
+                    { text: "较慢决策", color: "green" },
+                    { text: "谨慎决策", color: "blue" }
+                ]
+            },
+            {
+                question: "我最欣赏的同事特质是：",
+                options: [
+                    { text: "行动力", color: "red" },
+                    { text: "创造力", color: "yellow" },
+                    { text: "可靠性", color: "green" },
+                    { text: "专业性", color: "blue" }
+                ]
+            },
+            {
+                question: "我的工作压力管理方式是：",
+                options: [
+                    { text: "立即解决压力源", color: "red" },
+                    { text: "寻求社交支持", color: "yellow" },
+                    { text: "保持冷静", color: "green" },
+                    { text: "系统性解决", color: "blue" }
+                ]
+            },
+            {
+                question: "在项目中，我最关注：",
+                options: [
+                    { text: "完成时间", color: "red" },
+                    { text: "创意元素", color: "yellow" },
+                    { text: "团队满意度", color: "green" },
+                    { text: "质量标准", color: "blue" }
+                ]
+            },
+            {
+                question: "我的领导风格是：",
+                options: [
+                    { text: "指令式", color: "red" },
+                    { text: "启发式", color: "yellow" },
+                    { text: "支持式", color: "green" },
+                    { text: "分析式", color: "blue" }
+                ]
+            },
+            {
+                question: "面对失败，我通常：",
+                options: [
+                    { text: "立即尝试新方案", color: "red" },
+                    { text: "保持乐观", color: "yellow" },
+                    { text: "从中学习", color: "green" },
+                    { text: "分析失败原因", color: "blue" }
+                ]
+            },
+            {
+                question: "我的网络建立方式是：",
+                options: [
+                    { text: "目的性建立", color: "red" },
+                    { text: "广泛建立", color: "yellow" },
+                    { text: "深度建立", color: "green" },
+                    { text: "选择性建立", color: "blue" }
+                ]
+            },
+            {
+                question: "我的工作节奏是：",
+                options: [
+                    { text: "快速爆发式", color: "red" },
+                    { text: "灵活多变式", color: "yellow" },
+                    { text: "稳定持续式", color: "green" },
+                    { text: "计划推进式", color: "blue" }
+                ]
+            },
+            {
+                question: "在 brainstorming 时，我：",
+                options: [
+                    { text: "立即提出想法", color: "red" },
+                    { text: "产生很多想法", color: "yellow" },
+                    { text: "完善他人想法", color: "green" },
+                    { text: "评估想法可行性", color: "blue" }
+                ]
+            },
+            {
+                question: "我最不喜欢的工作是：",
+                options: [
+                    { text: "重复性工作", color: "red" },
+                    { text: "孤独的工作", color: "yellow" },
+                    { text: "冲突性工作", color: "green" },
+                    { text: "无计划的工作", color: "blue" }
+                ]
+            },
+            {
+                question: "我的沟通重点是：",
+                options: [
+                    { text: "结果导向", color: "red" },
+                    { text: "关系导向", color: "yellow" },
+                    { text: "和谐导向", color: "green" },
+                    { text: "事实导向", color: "blue" }
+                ]
+            },
+            {
+                question: "面对 criticism，我：",
+                options: [
+                    { text: "立即回应", color: "red" },
+                    { text: "寻求澄清", color: "yellow" },
+                    { text: "反思接受", color: "green" },
+                    { text: "分析合理性", color: "blue" }
+                ]
+            },
+            {
+                question: "我的成功定义是：",
+                options: [
+                    { text: "达成目标", color: "red" },
+                    { text: "获得认可", color: "yellow" },
+                    { text: "团队成功", color: "green" },
+                    { text: "专业卓越", color: "blue" }
+                ]
+            },
+            {
+                question: "我的风险态度是：",
+                options: [
+                    { text: "喜欢冒险", color: "red" },
+                    { text: "乐观看待风险", color: "yellow" },
+                    { text: "规避风险", color: "green" },
+                    { text: "计算风险", color: "blue" }
+                ]
+            },
+            {
+                question: "我的能量来源是：",
+                options: [
+                    { text: "成就", color: "red" },
+                    { text: "互动", color: "yellow" },
+                    { text: "稳定", color: "green" },
+                    { text: "知识", color: "blue" }
+                ]
+            },
+            {
+                question: "在 delegation 时，我：",
+                options: [
+                    { text: "明确指令", color: "red" },
+                    { text: "鼓励参与", color: "yellow" },
+                    { text: "提供支持", color: "green" },
+                    { text: "详细说明", color: "blue" }
+                ]
+            },
+            {
+                question: "我的问题解决方式是：",
+                options: [
+                    { text: "立即行动", color: "red" },
+                    { text: "寻求创意", color: "yellow" },
+                    { text: "协商解决", color: "green" },
+                    { text: "系统分析", color: "blue" }
+                ]
+            },
+            {
+                question: "我的工作动机是：",
+                options: [
+                    { text: "挑战", color: "red" },
+                    { text: "认可", color: "yellow" },
+                    { text: "安全", color: "green" },
+                    { text: "完美", color: "blue" }
+                ]
+            },
+            {
+                question: "我的反馈风格是：",
+                options: [
+                    { text: "直接反馈", color: "red" },
+                    { text: "积极反馈", color: "yellow" },
+                    { text: "建设性反馈", color: "green" },
+                    { text: "详细反馈", color: "blue" }
+                ]
+            },
+            {
+                question: "我的学习新技能方式是：",
+                options: [
+                    { text: "立即尝试", color: "red" },
+                    { text: "小组学习", color: "yellow" },
+                    { text: "逐步学习", color: "green" },
+                    { text: "深入研究", color: "blue" }
+                ]
+            },
+            {
+                question: "我的职业发展规划是：",
+                options: [
+                    { text: "快速晋升", color: "red" },
+                    { text: "多元发展", color: "yellow" },
+                    { text: "稳步发展", color: "green" },
+                    { text: "专业深化", color: "blue" }
+                ]
+            },
+            {
+                question: "我的工作满意度来自：",
+                options: [
+                    { text: "成就感", color: "red" },
+                    { text: "工作乐趣", color: "yellow" },
+                    { text: "工作关系", color: "green" },
+                    { text: "工作质量", color: "blue" }
+                ]
+            },
+            {
+                question: "面对 deadline，我：",
+                options: [
+                    { text: "立即开始", color: "red" },
+                    { text: "寻找乐趣", color: "yellow" },
+                    { text: "保持稳定节奏", color: "green" },
+                    { text: "提前完成", color: "blue" }
+                ]
+            }
+        ];
+
+        let currentQuestion = 0;
+        let answers = [];
+
+        function startTest() {
+            document.getElementById('introSection').style.display = 'none';
+            document.getElementById('testSection').style.display = 'block';
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('questionsContainer');
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="question-container active">
+                    <div class="question">Q${currentQuestion + 1}: ${question.question}</div>
+                    <div class="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option ${answers[currentQuestion] === option.color ? 'selected' : ''}" 
+                                 onclick="selectOption('${option.color}')">
+                                ${option.text}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        function selectOption(color) {
+            answers[currentQuestion] = color;
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            if (!answers[currentQuestion]) {
+                alert('请选择一个答案');
+                return;
+            }
+            
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.style.display = currentQuestion > 0 ? 'block' : 'none';
+            nextBtn.textContent = currentQuestion === questions.length - 1 ? '查看结果' : '下一题';
+        }
+
+        function showResult() {
+            document.getElementById('testSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+            
+            const colorCounts = { red: 0, yellow: 0, green: 0, blue: 0 };
+            answers.forEach(color => {
+                colorCounts[color]++;
+            });
+            
+            drawChart(colorCounts);
+            showColorDescriptions(); // 修改为显示所有颜色的标准介绍
+        }
+
+        function drawChart(colorCounts) {
+            const canvas = document.getElementById('resultChart');
+            // 确保Canvas是正方形
+            const size = Math.min(canvas.parentElement.clientWidth, canvas.parentElement.clientHeight);
+            canvas.width = size;
+            canvas.height = size;
+            
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            // 计算合适的半径，留出边距
+            const radius = Math.min(centerX, centerY) - 10;
+            
+            const colors = {
+                red: '#e74c3c',
+                yellow: '#f1c40f',
+                green: '#2ecc71',
+                blue: '#3498db'
+            };
+            
+            const total = Object.values(colorCounts).reduce((a, b) => a + b, 0);
+            let currentAngle = -Math.PI / 2;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制饼图
+            Object.entries(colorCounts).forEach(([color, count]) => {
+                const sliceAngle = (count / total) * 2 * Math.PI;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[color];
+                ctx.fill();
+                
+                // 绘制边框，增加清晰度
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                
+                currentAngle += sliceAngle;
+            });
+            
+            // 显示图例（只显示颜色名称，不显示百分比）
+            const legendContainer = document.getElementById('colorLegend');
+            legendContainer.innerHTML = Object.entries(colorCounts).map(([color, count]) => {
+                return `
+                    <div class="legend-item">
+                        <div class="color-box" style="background-color: ${colors[color]}"></div>
+                        <span>${getColorName(color)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getColorName(color) {
+            const names = {
+                red: '红色力量',
+                yellow: '黄色社交',
+                green: '绿色稳定',
+                blue: '蓝色分析'
+            };
+            return names[color];
+        }
+
+        // 修改为显示四种颜色的标准介绍，不涉及占比分析
+        function showColorDescriptions() {
+            const container = document.getElementById('resultDescription');
+            const descriptions = {
+                red: {
+                    title: '红色力量',
+                    color: '#e74c3c',
+                    content: '红色性格类型的人通常是天生的领导者，他们果断、行动力强，善于在压力下迅速解决问题。他们追求结果，喜欢挑战，具有强烈的目标导向。在团队中，红色性格的人往往勇于承担责任，推动项目向前发展。'
+                },
+                yellow: {
+                    title: '黄色社交',
+                    color: '#f1c40f',
+                    content: '黄色性格类型的人乐观开朗，善于社交和沟通，具有很强的感染力。他们富有创意，适应能力强，能为团队带来活力和正能量。黄色性格的人通常是优秀的协调者，能够促进团队成员之间的合作与沟通。'
+                },
+                green: {
+                    title: '绿色稳定',
+                    color: '#2ecc71',
+                    content: '绿色性格类型的人温和友善，善于倾听和理解他人，重视和谐的工作环境。他们可靠、有耐心，是团队中的稳定力量。绿色性格的人通常擅长协调冲突，维护团队的凝聚力，确保工作平稳进行。'
+                },
+                blue: {
+                    title: '蓝色分析',
+                    color: '#3498db',
+                    content: '蓝色性格类型的人理性、严谨，善于分析和规划，注重细节和质量。他们追求精准和完美，具有很强的逻辑思维能力。在团队中，蓝色性格的人往往负责分析问题、制定计划和确保工作质量。'
+                }
+            };
+            
+            // 按固定顺序显示四种颜色的介绍
+            const colorOrder = ['red', 'yellow', 'green', 'blue'];
+            
+            container.innerHTML = colorOrder.map(color => `
+                <div style="margin-bottom: 25px;">
+                    <h3 style="margin-bottom: 10px;">
+                        <span style="background-color: ${descriptions[color].color}; width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: 10px;"></span>
+                        ${descriptions[color].title}
+                    </h3>
+                    <p>${descriptions[color].content}</p>
+                </div>
+            `).join('');
+        }
+
+        function getColorCode(color) {
+            const codes = {
+                red: '#e74c3c',
+                yellow: '#f1c40f',
+                green: '#2ecc71',
+                blue: '#3498db'
+            };
+            return codes[color];
+        }
+
+        function restartTest() {
+            currentQuestion = 0;
+            answers = [];
+            document.getElementById('prevBtn').style.display = 'none'; 
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('introSection').style.display = 'block';
+        }
+    </script>
+
+
+    </body></html>
